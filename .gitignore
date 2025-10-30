@@ -1,0 +1,15 @@
+Python virtual environment
+
+.venv/
+venv/
+pycache/
+
+Large data and model files
+
+*.pkl
+*.csv
+kaggle.json
+
+PyCharm specific files
+
+.idea/

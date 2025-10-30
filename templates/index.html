@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Recommender</title>
+    <!-- Link to the CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <!-- --- LOGO REPLACEMENT --- -->
+        <div class="logo-text">Project by<br>Aditya Singh</div>
+
+        <h1>Book<br>Recommender</h1>
+
+        <h2>Get Recommendations</h2>
+        <form action="/recommend" method="POST">
+            <label for="book_title">Choose a book you like:</label>
+            <input list="book-list" id="book_title" name="book_title" placeholder="Type or select a book..." required>
+            <datalist id="book-list">
+                {% for book in book_list %}
+                    <option value="{{ book }}">
+                {% endfor %}
+            </datalist>
+            <button type="submit" class="btn-primary">Get Recommendations</button>
+        </form>
+
+        <!-- --- NEW FILTER FORM --- -->
+        <hr class="sidebar-divider">
+        <h2>Filter Popular Books</h2>
+        <form action="/" method="GET" class="filter-form">
+            <label for="author">Author:</label>
+            <select id="author" name="author">
+                <option value="All Authors" {% if selected_author == 'All Authors' %}selected{% endif %}>All Authors</option>
+                {% for author in authors %}
+                    <option value="{{ author }}" {% if selected_author == author %}selected{% endif %}>{{ author }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Publication Year:</label>
+            <div class="year-inputs">
+                <input type="number" name="min_year" placeholder="Min" value="{{ selected_min_year }}" min="{{ min_year }}">
+                <span>to</span>
+                <input type="number" name="max_year" placeholder="Max" value="{{ selected_max_year }}" max="{{ max_year }}">
+            </div>
+
+            <button type="submit" class="btn-secondary">Apply Filters</button>
+        </form>
+        <!-- --- END OF NEW FILTER FORM --- -->
+
+        <!-- NEW THEME TOGGLE -->
+        <div class="theme-toggle">
+            <span>Dark Mode</span>
+            <button id="theme-switch" aria-label="Toggle Dark Mode"></button>
+        </div>
+
+    </div>
+
+    <div class="main-content">
+        <h2 class="header">Top 50 Popular Books</h2>
+        <div class="book-grid">
+            {% for book in books %}
+                <div class="book-card">
+                    <img src="{{ book['Image-URL-M'] }}"
+                         alt="{{ book['Book-Title'] }}"
+                         onerror="this.onerror=null;this.src='https://placehold.co/150x220/f0f2f6/555?text=No+Image';">
+                    <h5>{{ book['Book-Title'] }}</h5>
+                    <p>{{ book['Book-Author'] }}</p>
+                    <div class="book-stats">
+                        <span>Avg. Rating: {{ "%.2f"|format(book['avg_rating']) }}</span>
+                        <span>({{ book['num_ratings'] }} votes)</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- NEW JAVASCRIPT for Theme Toggle -->
+    <script>
+        const themeSwitch = document.getElementById('theme-switch');
+        const body = document.body;
+
+        // Function to apply the theme
+        function applyTheme(isDark) {
+            if (isDark) {
+                body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Check local storage on page load
+        const savedTheme = localStorage.getItem('theme');
+        let isDark = savedTheme === 'dark';
+
+        // If no saved theme, check system preference (as a default)
+        if (savedTheme === null) {
+            isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        applyTheme(isDark); // Apply the initial theme
+
+        // Add click event listener
+        themeSwitch.addEventListener('click', () => {
+            isDark = !isDark; // Toggle the state
+            applyTheme(isDark);
+        });
+    </script>
+</body>
+</html>
+

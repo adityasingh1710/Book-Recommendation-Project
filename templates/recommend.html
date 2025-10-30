@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Recommender - Recommendations</title>
+    <!-- This is the missing link to your CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- This is the font used by your CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <!-- --- LOGO REPLACEMENT --- -->
+        <div class="logo-text">Project by<br>Aditya Singh</div>
+
+        <!-- NEW THEME TOGGLE (MOVED TO TOP) -->
+        <div class="theme-toggle">
+            <span>Dark Mode</span>
+            <button id="theme-switch" aria-label="Toggle Dark Mode"></button>
+        </div>
+
+        <h1>Book<br>Recommender</h1>
+
+        <h2>Get Recommendations</h2>
+        <!-- Pre-fill the form with the selected book -->
+        <form action="/recommend" method="POST">
+            <label for="book_title">Choose a book you like:</label>
+            <input list="book-list" id="book_title" name="book_title" value="{{ selected_book }}" placeholder="Type or select a book..." required>
+            <datalist id="book-list">
+                {% for book in book_list %}
+                    <option value="{{ book }}">
+                {% endfor %}
+            </datalist>
+            <button type="submit" class="btn-primary">Get Recommendations</button>
+        </form>
+
+        <a href="/" class="back-link">&larr; Back to Popular Books</a>
+
+        <!-- THEME TOGGLE (MOVED TO TOP) -->
+
+    </div>
+
+    <div class="main-content">
+        {% if recommendations %}
+            <h2 class="header">Recommendations for '{{ selected_book }}'</h2>
+            <div class="book-grid">
+                {% for book in recommendations %}
+                    <div class="book-card">
+                        <img src="{{ book[2] }}" alt="{{ book[0] }}"
+                             onerror="this.onerror=null;this.src='https://placehold.co/150x220/f0f2f6/555?text=No+Image';">
+                        <h5>{{ book[0] }}</h5>
+                        <p>{{ book[1] }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <h2 class="header">Could not find recommendations</h2>
+            <p>We couldn't find recommendations for '{{ selected_book }}'. This might be because the book doesn't have enough ratings from active users to be in our SVD model. Please try another book.</p>
+        {% endif %}
+    </div>
+
+    <!-- NEW JAVASCRIPT for Theme Toggle -->
+    <script>
+        const themeSwitch = document.getElementById('theme-switch');
+        const body = document.body;
+
+        // Function to apply the theme
+        function applyTheme(isDark) {
+            if (isDark) {
+                body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Check local storage on page load
+        const savedTheme = localStorage.getItem('theme');
+        let isDark = savedTheme === 'dark';
+
+        // If no saved theme, check system preference (as a default)
+        if (savedTheme === null) {
+            isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        applyTheme(isDark); // Apply the initial theme
+
+        // Add click event listener
+        themeSwitch.addEventListener('click', () => {
+            isDark = !isDark; // Toggle the state
+            applyTheme(isDark);
+        });
+    </script>
+</body>
+</html>
+
